@@ -61,3 +61,60 @@ body {
 .page-transition[data-logo-transition="true"] [data-transition-logo] {
   visibility: hidden !important;
 }
+
+@keyframes homeLogoScroll {
+  from {
+    transform: translate3d(
+        var(--logo-x),
+        var(--logo-y),
+        0
+      )
+      scale(1);
+  }
+
+  to {
+    transform: translate3d(20px, 0, 0)
+      scale(var(--logo-scale));
+  }
+}
+
+.home-scroll-logo {
+  --logo-x: 0px;
+  --logo-y: 0px;
+  --logo-scale: 1;
+
+  transform-origin: top left;
+
+  transform: translate3d(
+      var(--logo-x),
+      var(--logo-y),
+      0
+    )
+    scale(1);
+
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  will-change: transform;
+}
+
+.home-scroll-logo[data-compact="true"] {
+  transform: translate3d(20px, 0, 0)
+    scale(var(--logo-scale));
+}
+
+@supports (animation-timeline: scroll()) and (animation-range: 0px 360px) {
+  .home-scroll-logo {
+    transition: none;
+
+    animation: homeLogoScroll auto linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-scroll-logo {
+    animation: none;
+    transition: none;
+  }
+}

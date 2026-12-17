@@ -9,6 +9,7 @@ export default function Home() {
   const logoRef = useRef<HTMLDivElement>(null);
   const animatedLogoRef = useRef<HTMLImageElement>(null);
   const scrollFrameRef = useRef<number | null>(null);
+  const scrollTriggerRef = useRef<HTMLDivElement>(null);
 
   const scrollToSection = (
     event: React.MouseEvent<HTMLAnchorElement>,
@@ -27,7 +28,7 @@ export default function Home() {
     const start = window.scrollY;
     const end = target.getBoundingClientRect().top + start;
     const distance = end - start;
-    const duration = 1800;
+    const duration = 1500;
 
     let startTime: number | null = null;
 
@@ -60,59 +61,55 @@ export default function Home() {
   useLayoutEffect(() => {
     const placeholder = logoRef.current;
     const logo = animatedLogoRef.current;
+    const scrollTrigger = scrollTriggerRef.current;
 
-    if (!placeholder || !logo) return;
+    if (!placeholder || !logo || !scrollTrigger) return;
 
-    let frame: number | null = null;
-
-    let initialTop = 0;
-    let initialLeft = 0;
-    let initialWidth = 0;
-
-    const finalTop = 0;
-    const finalLeft = 20;
     const finalWidth = 150;
-    const scrollDistance = 360;
-
-    const updateLogo = () => {
-      frame = null;
-
-      if (!initialWidth) return;
-
-      const scrollY = Math.max(window.scrollY, 0);
-      const progress = Math.min(scrollY / scrollDistance, 1);
-
-      const x = initialLeft + (finalLeft - initialLeft) * progress;
-      const y = initialTop + (finalTop - initialTop) * progress;
-
-      const scale = 1 + (finalWidth / initialWidth - 1) * progress;
-
-      logo.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-    };
 
     const measureLogo = () => {
       const rect = placeholder.getBoundingClientRect();
 
-      initialTop = rect.top + window.scrollY;
-      initialLeft = rect.left;
-      initialWidth = rect.width;
+      if (!rect.width) return;
+
+      const initialTop = rect.top + window.scrollY;
+      const initialLeft = rect.left;
+      const initialWidth = rect.width;
 
       logo.style.width = `${initialWidth}px`;
 
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
+      logo.style.setProperty("--logo-x", `${initialLeft}px`);
 
-      updateLogo();
+      logo.style.setProperty("--logo-y", `${initialTop}px`);
+
+      logo.style.setProperty("--logo-scale", `${finalWidth / initialWidth}`);
 
       logo.style.visibility = "visible";
     };
 
-    const handleScroll = () => {
-      if (frame !== null) return;
+    // Fallback for browsers without scroll-driven animations
+    logo.dataset.compact = String(window.scrollY >= 101);
 
-      frame = requestAnimationFrame(updateLogo);
-    };
+    const scrollObserver = new IntersectionObserver(
+      ([entry]) => {
+        logo.dataset.compact = String(entry.boundingClientRect.bottom <= 0);
+      },
+      {
+        threshold: 0,
+      },
+    );
+
+    scrollObserver.observe(scrollTrigger);
+
+    const resizeObserver = new ResizeObserver(measureLogo);
+
+    resizeObserver.observe(placeholder);
+
+    const hero = placeholder.closest("section");
+
+    if (hero) {
+      resizeObserver.observe(hero);
+    }
 
     const cancelSmoothScroll = () => {
       if (scrollFrameRef.current !== null) {
@@ -123,10 +120,6 @@ export default function Home() {
 
     measureLogo();
 
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
     window.addEventListener("resize", measureLogo);
     window.addEventListener("wheel", cancelSmoothScroll, {
       passive: true,
@@ -136,28 +129,26 @@ export default function Home() {
     });
     window.addEventListener("keydown", cancelSmoothScroll);
 
-    const observer = new ResizeObserver(measureLogo);
-    observer.observe(placeholder);
-
     return () => {
-      observer.disconnect();
+      resizeObserver.disconnect();
+      scrollObserver.disconnect();
 
-      window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", measureLogo);
       window.removeEventListener("wheel", cancelSmoothScroll);
       window.removeEventListener("touchstart", cancelSmoothScroll);
       window.removeEventListener("keydown", cancelSmoothScroll);
-
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-      }
 
       cancelSmoothScroll();
     };
   }, []);
 
   return (
-    <main className="uppercase">
+    <main className="relative uppercase">
+      <div
+        ref={scrollTriggerRef}
+        aria-hidden="true"
+        className="absolute top-[100px] left-0 h-px w-px pointer-events-none"
+      />
       <Image
         ref={animatedLogoRef}
         data-transition-logo
@@ -165,12 +156,12 @@ export default function Home() {
         alt="Logo José Arnecke"
         width={400}
         height={400}
-        className="fixed top-0 left-0 z-50 h-auto origin-top-left will-change-transform transition-none"
+        className="home-scroll-logo fixed top-0 left-0 z-50 h-auto"
         style={{ visibility: "hidden" }}
         priority
       />
       <div className="page-fade-content">
-        <section className="h-screen flex">
+        <section className="h-svh flex">
           <div className="flex justify-between items-center px-5 w-full">
             <div className="max-w-[400px] w-full min-w-0 [container-type:inline-size]">
               <div ref={logoRef} data-home-logo-placeholder>

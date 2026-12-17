@@ -1,0 +1,17 @@
+export const WORK_IMAGES = [
+  { id: 1, x: 12, y: 18, size: 9, depth: 0.4 },
+  { id: 2, x: 27, y: 14, size: 7, depth: 0.2 },
+  { id: 3, x: 46, y: 16, size: 11, depth: 0.8 },
+  { id: 4, x: 65, y: 22, size: 6, depth: 0.2 },
+  { id: 5, x: 85, y: 18, size: 12, depth: 0.9 },
+  { id: 6, x: 6, y: 46, size: 6, depth: 0.3 },
+  { id: 7, x: 20, y: 40, size: 12, depth: 0.8 },
+  { id: 8, x: 36, y: 42, size: 8, depth: 0.4 },
+  { id: 9, x: 61, y: 46, size: 9, depth: 0.5 },
+  { id: 10, x: 78, y: 50, size: 7, depth: 0.3 },
+  { id: 11, x: 94, y: 58, size: 10, depth: 0.7 },
+  { id: 12, x: 14, y: 78, size: 13, depth: 1 },
+  { id: 13, x: 32, y: 73, size: 6, depth: 0.2 },
+  { id: 14, x: 53, y: 85, size: 10, depth: 0.7 },
+  { id: 15, x: 83, y: 81, size: 12, depth: 0.9 },
+];

@@ -65,12 +65,14 @@ export default function Home() {
 
     if (!placeholder || !logo || !scrollTrigger) return;
 
-    const finalWidth = 150;
-
     const measureLogo = () => {
       const rect = placeholder.getBoundingClientRect();
 
       if (!rect.width) return;
+
+      const isMobile = window.innerWidth < 768;
+      const finalLeft = isMobile ? 8 : 20;
+      const finalWidth = isMobile ? 90 : 150;
 
       const initialTop = rect.top + window.scrollY;
       const initialLeft = rect.left;
@@ -79,15 +81,13 @@ export default function Home() {
       logo.style.width = `${initialWidth}px`;
 
       logo.style.setProperty("--logo-x", `${initialLeft}px`);
-
       logo.style.setProperty("--logo-y", `${initialTop}px`);
-
       logo.style.setProperty("--logo-scale", `${finalWidth / initialWidth}`);
+      logo.style.setProperty("--logo-final-x", `${finalLeft}px`);
 
       logo.style.visibility = "visible";
     };
 
-    // Fallback for browsers without scroll-driven animations
     logo.dataset.compact = String(window.scrollY >= 101);
 
     const scrollObserver = new IntersectionObserver(
@@ -162,8 +162,8 @@ export default function Home() {
       />
       <div className="page-fade-content">
         <section className="h-svh flex">
-          <div className="flex justify-between items-center px-5 w-full">
-            <div className="max-w-[400px] w-full min-w-0 [container-type:inline-size]">
+          <div className="flex justify-between items-center px-2 md:px-5 w-full">
+            <div className="w-full min-w-0 max-w-[180px] md:max-w-[400px] [container-type:inline-size]">
               <div ref={logoRef} data-home-logo-placeholder>
                 <Image
                   src="/logo/logo-1.png"

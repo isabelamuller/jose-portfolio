@@ -73,7 +73,7 @@ body {
   }
 
   to {
-    transform: translate3d(20px, 0, 0)
+    transform: translate3d(var(--logo-final-x, 20px), 0, 0)
       scale(var(--logo-scale));
   }
 }
@@ -98,7 +98,7 @@ body {
 }
 
 .home-scroll-logo[data-compact="true"] {
-  transform: translate3d(20px, 0, 0)
+  transform: translate3d(var(--logo-final-x, 20px), 0, 0)
     scale(var(--logo-scale));
 }
 
